@@ -98,8 +98,19 @@ func (s ParcelService) Delete(number int) error {
 
 func main() {
 	// настройте подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 
-	store := // создайте объект ParcelStore функцией NewParcelStore
+	defer func() {
+		if closeErr := db.Close(); closeErr != nil {
+			fmt.Println("error while close BD:", closeErr)
+		}
+	}()
+	// создайте объект ParcelStore функцией NewParcelStore
+	store := NewParcelStore(db)
 	service := NewParcelService(store)
 
 	// регистрация посылки
@@ -137,7 +148,8 @@ func main() {
 	err = service.Delete(p.Number)
 	if err != nil {
 		fmt.Println(err)
-		return
+		// так как я явно возвращаю ошибку если статус НЕ registered, то закомментировал этот return, иначе выполнение программы завершается
+		//return
 	}
 
 	// вывод посылок клиента
